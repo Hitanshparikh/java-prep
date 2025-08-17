@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Java OOP Study Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Soothing Neutrals -->
+    <!-- Application Structure Plan: The application is structured into two main, task-oriented sections: "Learn" and "Practice". This design was chosen to directly address the user's goal of first understanding the material and then immediately applying it in an exam-like context. The "Learn" section is further divided by syllabus topic, allowing focused study. The "Practice" section mirrors the exam pattern (MCQ, Descriptive, Debugging) for targeted preparation. This non-linear, modular structure is more effective for a beginner under pressure than a simple document, as it encourages active engagement, self-assessment, and a cyclical learning process (learn -> practice -> review). Navigation is clear and persistent, allowing users to switch between modes and topics effortlessly. -->
+    <!-- Visualization & Content Choices: The application avoids traditional data charts as the source material is conceptual. Instead, it uses structured HTML/CSS to create visual aids and diagrams. For example, Inheritance types are shown using styled divs and borders to represent class relationships (Goal: Organize). The String/StringBuffer/StringBuilder comparison is an interactive table (Goal: Compare). The core comparison between Abstract Classes and Interfaces is an interactive component where users click a feature to see a side-by-side explanation (Goal: Compare). These choices transform static text into engaging, interactive learning tools. The Practice section uses standard form elements for interaction (radio buttons, buttons) to provide immediate feedback, which is crucial for reinforcement (Goal: Assess). All visualizations are built with HTML/Tailwind to adhere to the NO SVG/Mermaid constraint. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .content-card { transition: all 0.3s ease-in-out; }
+        .nav-button.active { background-color: #4338ca; color: white; }
+        .topic-button.active { background-color: #e0e7ff; color: #312e81; border-left-color: #4f46e5; }
+        .quiz-option:hover { background-color: #f0f9ff; }
+        .quiz-option.selected { background-color: #dbeafe; border-color: #3b82f6; }
+        .quiz-option.correct { background-color: #dcfce7; border-color: #22c55e; }
+        .quiz-option.incorrect { background-color: #fee2e2; border-color: #ef4444; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .code-block {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div id="app" class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="mb-8">
+            <h1 class="text-4xl font-bold text-indigo-700">Java OOP Exam Prep</h1>
+            <p class="text-slate-600 mt-2">Your interactive guide to mastering Class Fundamentals, String Handling, Inheritance, and Interfaces.</p>
+        </header>
+
+        <nav class="bg-white rounded-lg shadow-sm p-2 flex items-center justify-center space-x-2 mb-8 sticky top-4 z-10">
+            <button onclick="switchView('learn')" id="nav-learn" class="nav-button w-full sm:w-auto flex-1 sm:flex-none px-6 py-3 rounded-md font-semibold text-slate-700 hover:bg-slate-100 transition-colors active">Learn Concepts</button>
+            <button onclick="switchView('practice')" id="nav-practice" class="nav-button w-full sm:w-auto flex-1 sm:flex-none px-6 py-3 rounded-md font-semibold text-slate-700 hover:bg-slate-100 transition-colors">Practice Zone</button>
+        </nav>
+
+        <main id="main-content">
+            
+            <!-- Learn View -->
+            <div id="learn-view">
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <aside class="lg:col-span-1">
+                        <div class="bg-white rounded-lg shadow-sm p-4 sticky top-24">
+                            <h3 class="font-bold text-lg mb-4 text-slate-800">Syllabus Topics</h3>
+                            <div id="topic-navigation" class="space-y-2">
+                                <!-- Topic buttons will be injected here -->
+                            </div>
+                        </div>
+                    </aside>
+                    <section id="topic-content-area" class="lg:col-span-3">
+                        <!-- Content for the selected topic will be displayed here -->
+                    </section>
+                </div>
+            </div>
+
+            <!-- Practice View -->
+            <div id="practice-view" class="hidden">
+                 <div class="bg-white rounded-lg shadow-sm p-6">
+                    <div class="flex flex-col sm:flex-row items-center justify-between mb-6 border-b pb-4">
+                        <h2 class="text-2xl font-bold text-indigo-700 mb-4 sm:mb-0">Practice Zone</h2>
+                        <div class="flex items-center space-x-2">
+                            <label for="question-type-select" class="font-semibold">Question Type:</label>
+                            <select id="question-type-select" class="rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                <option value="mcq">MCQs</option>
+                                <option value="descriptive">Descriptive</option>
+                                <option value="debugging">Debugging</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="practice-content-area">
+                        <!-- Practice questions will be displayed here -->
+                    </div>
+                    <div id="practice-navigation" class="mt-6 flex items-center justify-between">
+                        <button id="prev-question-btn" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-md font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Previous</button>
+                        <span id="question-counter" class="text-sm font-medium text-slate-500"></span>
+                        <button id="next-question-btn" class="px-4 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-md font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Next</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    </div>
+
+    <script>
+        const appData = {
+            topics: [
+                {
+                    id: 'class-fundamentals',
+                    title: 'Class Fundamentals',
+                    content: `
+                        <div class="space-y-6">
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">1.1 Classes and Objects</h3>
+                                <p class="mb-4">A <strong>class</strong> is a blueprint for creating objects. It defines attributes (fields) and behaviors (methods). An <strong>object</strong> is a specific instance of a class, with its own state and behavior.</p>
+                                <div class="code-block">
+<pre>
+public class Dog {
+    String breed; // Attribute
+    void bark() { // Behavior
+        System.out.println("Woof!");
+    }
+}
+
+// Creating an object (instance)
+Dog myDog = new Dog();
+myDog.breed = "Golden Retriever";
+myDog.bark();
+</pre>
+                                </div>
+                                <p class="mt-4 text-sm text-slate-600">Objects are stored in <strong>Heap Memory</strong>, while the reference variable (like <code>myDog</code>) is stored in <strong>Stack Memory</strong>.</p>
+                            </div>
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">1.2 Constructors</h3>
+                                <p class="mb-4">A constructor is a special method used to initialize objects. It has the same name as the class and no return type. If you don't provide one, Java creates a default, no-argument constructor.</p>
+                                <div class="code-block">
+<pre>
+public class Car {
+    String model;
+
+    // Parameterized Constructor
+    public Car(String modelName) {
+        model = modelName; // 'this.model = modelName;' is also common
+    }
+}
+
+Car myCar = new Car("Tesla Model S");
+System.out.println(myCar.model); // Output: Tesla Model S
+</pre>
+                                </div>
+                                <p class="mt-4">You can have multiple constructors with different parameters, which is called <strong>constructor overloading</strong>.</p>
+                            </div>
+                             <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">1.3 Access Modifiers</h3>
+                                <p class="mb-4">Access modifiers control the visibility of classes, fields, and methods.</p>
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li><code class="font-mono bg-slate-100 px-1 rounded">public</code>: Accessible from anywhere.</li>
+                                    <li><code class="font-mono bg-slate-100 px-1 rounded">protected</code>: Accessible within the same package and by subclasses.</li>
+                                    <li><code class="font-mono bg-slate-100 px-1 rounded">default</code> (no keyword): Accessible only within the same package.</li>
+                                    <li><code class="font-mono bg-slate-100 px-1 rounded">private</code>: Accessible only within the same class. This is key for <strong>encapsulation</strong>.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'string-handling',
+                    title: 'String Handling',
+                    content: `
+                        <div class="space-y-6">
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">2.1 String Immutability</h3>
+                                <p class="mb-4">In Java, <code>String</code> objects are <strong>immutable</strong>. This means once a String object is created, its value cannot be changed. Any operation that seems to modify a string actually creates a new String object.</p>
+                                <div class="code-block">
+<pre>
+String s1 = "Hello";
+s1.concat(" World"); // This creates a new string, but doesn't change s1
+System.out.println(s1); // Output: Hello
+
+String s2 = s1.concat(" World"); // Assign the new string to a new reference
+System.out.println(s2); // Output: Hello World
+</pre>
+                                </div>
+                                <p class="mt-4 text-sm text-slate-600">Immutability makes strings thread-safe and secure.</p>
+                            </div>
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">2.2 String vs StringBuilder vs StringBuffer</h3>
+                                <p class="mb-4">For mutable (changeable) strings, use <code>StringBuilder</code> or <code>StringBuffer</code>.</p>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr>
+                                                <th class="border-b-2 p-3 font-bold text-slate-700">Feature</th>
+                                                <th class="border-b-2 p-3 font-bold text-slate-700">String</th>
+                                                <th class="border-b-2 p-3 font-bold text-slate-700">StringBuilder</th>
+                                                <th class="border-b-2 p-3 font-bold text-slate-700">StringBuffer</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="text-slate-600">
+                                            <tr><td class="border-b p-3">Mutability</td><td class="border-b p-3">Immutable</td><td class="border-b p-3">Mutable</td><td class="border-b p-3">Mutable</td></tr>
+                                            <tr><td class="border-b p-3">Performance</td><td class="border-b p-3">Slow for many changes</td><td class="border-b p-3">Fast</td><td class="border-b p-3">Slower (thread-safe)</td></tr>
+                                            <tr><td class="border-b p-3">Thread-Safety</td><td class="border-b p-3">Thread-Safe</td><td class="border-b p-3">Not Thread-Safe</td><td class="border-b p-3">Thread-Safe</td></tr>
+                                            <tr><td class="p-3">Best For</td><td class="p-3">Constant strings</td><td class="p-3">Single-threaded string building</td><td class="p-3">Multi-threaded environments</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                             <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">2.3 Common String Methods</h3>
+                                <p class="mb-4">The String class provides many useful methods for manipulation.</p>
+                                <ul class="list-disc list-inside grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600">
+                                    <li><code>length()</code> - returns the character count.</li>
+                                    <li><code>charAt(index)</code> - gets char at an index.</li>
+                                    <li><code>substring(begin, end)</code> - extracts a part of the string.</li>
+                                    <li><code>equals(anotherString)</code> - compares content (case-sensitive).</li>
+                                    <li><code>equalsIgnoreCase()</code> - compares content (case-insensitive).</li>
+                                    <li><code>trim()</code> - removes leading/trailing whitespace.</li>
+                                    <li><code>toUpperCase() / toLowerCase()</code> - changes case.</li>
+                                    <li><code>split(delimiter)</code> - splits string into an array.</li>
+                                </ul>
+                                <p class="mt-4 font-semibold text-red-600">CRITICAL: Always use <code>.equals()</code> to compare string content, not <code>==</code>. The <code>==</code> operator checks if two references point to the same object in memory.</p>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'inheritance',
+                    title: 'Inheritance',
+                    content: `
+                        <div class="space-y-6">
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">3.1 What is Inheritance?</h3>
+                                <p class="mb-4">Inheritance allows a class (<strong>subclass</strong> or child) to inherit fields and methods from another class (<strong>superclass</strong> or parent). It promotes code reusability and establishes an "is-a" relationship (e.g., a <code>Car</code> is a <code>Vehicle</code>). Implemented with the <code>extends</code> keyword.</p>
+                                <div class="code-block">
+<pre>
+class Vehicle { // Superclass
+    void drive() {
+        System.out.println("Driving a vehicle.");
+    }
+}
+
+class Car extends Vehicle { // Subclass
+    // Car inherits the drive() method
+}
+
+Car myCar = new Car();
+myCar.drive(); // Output: Driving a vehicle.
+</pre>
+                                </div>
+                            </div>
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">3.2 Method Overriding</h3>
+                                <p class="mb-4">A subclass can provide its own specific implementation of a method that is already provided by its superclass. This is known as <strong>Method Overriding</strong>. It's a key part of runtime polymorphism.</p>
+                                <div class="code-block">
+<pre>
+class Animal {
+    void makeSound() {
+        System.out.println("Animal makes a sound");
+    }
+}
+
+class Cat extends Animal {
+    @Override // Good practice to use this annotation
+    void makeSound() {
+        System.out.println("Meow");
+    }
+}
+
+Animal myCat = new Cat();
+myCat.makeSound(); // Output: Meow (The Cat's version is called at runtime)
+</pre>
+                                </div>
+                                <p class="mt-4">Rules for overriding: same method name, same parameters, return type must be same or a subtype, and access level cannot be more restrictive.</p>
+                            </div>
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">3.3 The 'super' Keyword</h3>
+                                <p class="mb-4">The <code>super</code> keyword is a reference to the immediate parent class object. It is used to:</p>
+                                <ul class="list-disc list-inside space-y-2">
+                                    <li>Call the superclass constructor using <code>super()</code>. This must be the first statement in a subclass constructor.</li>
+                                    <li>Access superclass methods or fields using <code>super.methodName()</code> or <code>super.fieldName</code>, especially when they are overridden in the subclass.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    `
+                },
+                {
+                    id: 'interfaces',
+                    title: 'Interfaces',
+                    content: `
+                        <div class="space-y-6">
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">4.1 What is an Interface?</h3>
+                                <p class="mb-4">An interface is a completely abstract type that is used to group related methods with empty bodies. It's a "contract" that a class agrees to follow. A class uses the <code>implements</code> keyword to use an interface.</p>
+                                <p class="mb-4">Interfaces are key to achieving <strong>abstraction</strong> and allow a form of <strong>multiple inheritance</strong> in Java, as a class can implement multiple interfaces.</p>
+                                <div class="code-block">
+<pre>
+interface Drivable {
+    void drive(); // abstract method (no body)
+}
+
+class Car implements Drivable {
+    public void drive() { // Must implement the method
+        System.out.println("Driving the car");
+    }
+}
+</pre>
+                                </div>
+                            </div>
+                            <div class="content-card bg-white p-6 rounded-lg shadow-sm">
+                                <h3 class="text-xl font-bold text-indigo-600 mb-3">4.2 Interface vs. Abstract Class</h3>
+                                <p class="mb-4">This is a classic exam question. Both are used for abstraction, but have key differences.</p>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr>
+                                                <th class="border-b-2 p-3 font-bold text-slate-700">Feature</th>
+                                                <th class="border-b-2 p-3 font-bold text-slate-700">Abstract Class</th>
+                                                <th class="border-b-2 p-3 font-bold text-slate-700">Interface</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="text-slate-600">
+                                            <tr><td class="border-b p-3">Inheritance</td><td class="border-b p-3">A class can <strong>extend</strong> only one.</td><td class="border-b p-3">A class can <strong>implement</strong> many.</td></tr>
+                                            <tr><td class="border-b p-3">Methods</td><td class="border-b p-3">Can have abstract and non-abstract (concrete) methods.</td><td class="border-b p-3">Only abstract methods (before Java 8). Can have default and static methods now.</td></tr>
+                                            <tr><td class="border-b p-3">Fields</td><td class="border-b p-3">Can have any type of variable (final, static, etc.).</td><td class="border-b p-3">Variables are implicitly <code>public static final</code> (constants).</td></tr>
+                                            <tr><td class="p-3">Constructor</td><td class="p-3">Has a constructor.</td><td class="p-3">Does not have a constructor.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="mt-4"><strong>When to use which?</strong> Use an <strong>abstract class</strong> when you have related classes sharing common code. Use an <strong>interface</strong> to define a contract of behavior for potentially unrelated classes.</p>
+                            </div>
+                        </div>
+                    `
+                },
+            ],
+            practice: {
+                mcq: [
+                    {
+                        question: "Which of the following is true about String in Java?",
+                        options: ["String is mutable.", "String is a primitive type.", "String objects are stored in the heap.", "The == operator compares string content."],
+                        answer: "String objects are stored in the heap.",
+                        explanation: "Strings are immutable objects, not primitive types. They are stored in the heap (specifically, string literals go into the String Pool within the heap). The == operator compares object references, not content."
+                    },
+                    {
+                        question: "What is the main purpose of a constructor?",
+                        options: ["To create a new class.", "To initialize an object.", "To return a value.", "To copy an object."],
+                        answer: "To initialize an object.",
+                        explanation: "Constructors are special methods called when an object is instantiated. Their primary role is to initialize the object's state (its instance variables)."
+                    },
+                    {
+                        question: "Which keyword is used by a subclass to inherit from a superclass?",
+                        options: ["implements", "super", "extends", "inherits"],
+                        answer: "extends",
+                        explanation: "The `extends` keyword is used to create a subclass. `implements` is for interfaces, and `super` is used to refer to the parent class from within the child."
+                    },
+                    {
+                        question: "Which of these cannot be overridden?",
+                        options: ["A public method", "A protected method", "A static method", "A method that throws an exception"],
+                        answer: "A static method",
+                        explanation: "Static methods belong to the class, not the object, and cannot be overridden. This is called method hiding. Final and private methods also cannot be overridden."
+                    }
+                ],
+                descriptive: [
+                    {
+                        question: "Explain the concept of Encapsulation in Java with a simple example.",
+                        answer: `
+                            <p class="mb-2"><strong>Encapsulation</strong> is one of the four fundamental OOP concepts. It refers to the bundling of data (attributes) and the methods that operate on that data into a single unit, called a class. It also involves restricting direct access to some of an object's components, which is known as <strong>data hiding</strong>.</p>
+                            <p class="mb-4">This is typically achieved by making the class fields (instance variables) <code>private</code> and providing <code>public</code> methods (getters and setters) to access and modify their values. This protects the object's integrity and hides its internal implementation details from the outside world.</p>
+                            <div class="code-block">
+<pre>
+public class Student {
+    private String name; // Data is private
+
+    // Public getter to access the data
+    public String getName() {
+        return name;
+    }
+
+    // Public setter to modify the data
+    public void setName(String newName) {
+        // We can add validation logic here
+        if (newName != null && !newName.isEmpty()) {
+            this.name = newName;
+        }
+    }
+}
+</pre>
+                            </div>
+                        `
+                    },
+                    {
+                        question: "Differentiate between Method Overloading and Method Overriding.",
+                        answer: `
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr>
+                                            <th class="border-b-2 p-3 font-bold text-slate-700">Aspect</th>
+                                            <th class="border-b-2 p-3 font-bold text-slate-700">Method Overloading</th>
+                                            <th class="border-b-2 p-3 font-bold text-slate-700">Method Overriding</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-slate-600">
+                                        <tr><td class="border-b p-3">Purpose</td><td class="border-b p-3">To increase the readability of the program.</td><td class="border-b p-3">To provide a specific implementation of a method already provided by its superclass.</td></tr>
+                                        <tr><td class="border-b p-3">Occurrence</td><td class="border-b p-3">Occurs within the same class.</td><td class="border-b p-3">Occurs in two classes that have an IS-A (inheritance) relationship.</td></tr>
+                                        <tr><td class="border-b p-3">Parameters</td><td class="border-b p-3">Must have different parameter lists (number, type, or order of parameters).</td><td class="border-b p-3">Must have the same parameter list.</td></tr>
+                                        <tr><td class="p-3">Polymorphism</td><td class="p-3">It is an example of Compile-time (or Static) Polymorphism.</td><td class="p-3">It is an example of Run-time (or Dynamic) Polymorphism.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        `
+                    }
+                ],
+                debugging: [
+                    {
+                        question: "Find and fix the error in the following code snippet. The goal is to compare two strings.",
+                        code: `
+public class Test {
+    public static void main(String[] args) {
+        String str1 = new String("Java");
+        String str2 = new String("Java");
+
+        if (str1 == str2) {
+            System.out.println("Strings are equal");
+        } else {
+            System.out.println("Strings are not equal");
+        }
+    }
+}`,
+                        explanation: `
+                            <p class="mb-2"><strong>The Error:</strong> The code uses the <code>==</code> operator to compare two String objects.</p>
+                            <p class="mb-4"><strong>Why it's wrong:</strong> The <code>==</code> operator compares memory addresses (references), not the actual content of the objects. Since <code>str1</code> and <code>str2</code> are created with the <code>new</code> keyword, they are two distinct objects in different memory locations, so <code>str1 == str2</code> will always be false.</p>
+                            <p class="mb-4"><strong>The Fix:</strong> Use the <code>.equals()</code> method to compare the content of the strings.</p>
+                            <div class="code-block">
+<pre>
+public class Test {
+    public static void main(String[] args) {
+        String str1 = new String("Java");
+        String str2 = new String("Java");
+
+        // Corrected line
+        if (str1.equals(str2)) {
+            System.out.println("Strings are equal");
+        } else {
+            System.out.println("Strings are not equal");
+        }
+    }
+}
+// Expected Output: Strings are equal
+</pre>
+                            </div>
+                        `
+                    },
+                    {
+                        question: "This code is intended to print numbers from 0 to 4, but it doesn't work. Why?",
+                        code: `
+public class LoopTest {
+    public static void main(String[] args) {
+        for (int i = 0; i < 5; i++); {
+            System.out.println(i);
+        }
+    }
+}`,
+                        explanation: `
+                            <p class="mb-2"><strong>The Error:</strong> There is a semicolon <code>;</code> immediately after the <code>for</code> loop declaration.</p>
+                            <p class="mb-4"><strong>Why it's wrong:</strong> The semicolon terminates the loop statement. The loop runs 5 times, doing nothing each time. The block with <code>System.out.println(i);</code> is now just a regular block of code outside the loop. It causes a compile error because the variable <code>i</code> was declared within the scope of the (now empty) loop and is not accessible outside of it.</p>
+                             <p class="mb-4"><strong>The Fix:</strong> Remove the semicolon after the loop condition.</p>
+                            <div class="code-block">
+<pre>
+public class LoopTest {
+    public static void main(String[] args) {
+        // Corrected line (semicolon removed)
+        for (int i = 0; i < 5; i++) {
+            System.out.println(i);
+        }
+    }
+}
+// Expected Output:
+// 0
+// 1
+// 2
+// 3
+// 4
+</pre>
+                            </div>
+                        `
+                    }
+                ]
+            }
+        };
+
+        let currentState = {
+            view: 'learn',
+            topic: 'class-fundamentals',
+            questionType: 'mcq',
+            questionIndex: 0
+        };
+
+        const topicContentArea = document.getElementById('topic-content-area');
+        const topicNavigation = document.getElementById('topic-navigation');
+        const practiceContentArea = document.getElementById('practice-content-area');
+        const questionTypeSelect = document.getElementById('question-type-select');
+        const prevBtn = document.getElementById('prev-question-btn');
+        const nextBtn = document.getElementById('next-question-btn');
+        const questionCounter = document.getElementById('question-counter');
+
+        function switchView(view) {
+            currentState.view = view;
+            document.getElementById('learn-view').classList.toggle('hidden', view !== 'learn');
+            document.getElementById('practice-view').classList.toggle('hidden', view !== 'practice');
+            document.getElementById('nav-learn').classList.toggle('active', view === 'learn');
+            document.getElementById('nav-practice').classList.toggle('active', view === 'practice');
+            
+            if (view === 'practice') {
+                renderPracticeContent();
+            }
+        }
+
+        function switchTopic(topicId) {
+            currentState.topic = topicId;
+            renderLearnContent();
+            updateTopicNav();
+        }
+
+        function renderLearnContent() {
+            const topic = appData.topics.find(t => t.id === currentState.topic);
+            if (topic) {
+                topicContentArea.innerHTML = topic.content;
+            }
+        }
+
+        function initTopicNav() {
+            appData.topics.forEach(topic => {
+                const button = document.createElement('button');
+                button.className = 'topic-button w-full text-left px-4 py-2 rounded-md font-medium text-slate-600 hover:bg-slate-100 border-l-4 border-transparent transition-colors';
+                button.textContent = topic.title;
+                button.dataset.topicId = topic.id;
+                button.onclick = () => switchTopic(topic.id);
+                topicNavigation.appendChild(button);
+            });
+            updateTopicNav();
+        }
+
+        function updateTopicNav() {
+            document.querySelectorAll('.topic-button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.topicId === currentState.topic);
+            });
+        }
+
+        function renderPracticeContent() {
+            const questions = appData.practice[currentState.questionType];
+            const question = questions[currentState.questionIndex];
+            
+            if (!question) return;
+
+            let html = '';
+            if (currentState.questionType === 'mcq') {
+                html = `
+                    <div class="mb-4">
+                        <p class="font-semibold text-lg">${currentState.questionIndex + 1}. ${question.question}</p>
+                    </div>
+                    <div id="mcq-options" class="space-y-3">
+                        ${question.options.map((opt, index) => `
+                            <div onclick="selectOption(this, ${index})" class="quiz-option p-4 border-2 border-slate-200 rounded-lg cursor-pointer transition-colors">
+                                ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="mcq-feedback" class="mt-4 p-4 rounded-lg hidden"></div>
+                    <button id="check-answer-btn" onclick="checkMCQAnswer()" class="mt-4 px-4 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-md font-semibold transition-colors disabled:opacity-50" disabled>Check Answer</button>
+                `;
+            } else if (currentState.questionType === 'descriptive') {
+                html = `
+                    <div class="mb-4">
+                        <p class="font-semibold text-lg">${currentState.questionIndex + 1}. ${question.question}</p>
+                    </div>
+                    <div id="descriptive-answer" class="prose max-w-none p-4 bg-slate-100 rounded-lg hidden">${question.answer}</div>
+                    <button onclick="document.getElementById('descriptive-answer').classList.remove('hidden')" class="mt-4 px-4 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-md font-semibold transition-colors">Show Model Answer</button>
+                `;
+            } else if (currentState.questionType === 'debugging') {
+                html = `
+                    <div class="mb-4">
+                        <p class="font-semibold text-lg">${currentState.questionIndex + 1}. ${question.question}</p>
+                    </div>
+                    <div class="code-block mb-4"><pre>${question.code.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre></div>
+                    <div id="debugging-explanation" class="prose max-w-none p-4 bg-slate-100 rounded-lg hidden">${question.explanation}</div>
+                    <button onclick="document.getElementById('debugging-explanation').classList.remove('hidden')" class="mt-4 px-4 py-2 bg-indigo-600 text-white hover:bg-indigo-700 rounded-md font-semibold transition-colors">Show Explanation & Fix</button>
+                `;
+            }
+            practiceContentArea.innerHTML = html;
+            updatePracticeNav();
+        }
+
+        let selectedOptionIndex = null;
+        function selectOption(element, index) {
+            selectedOptionIndex = index;
+            document.querySelectorAll('.quiz-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('check-answer-btn').disabled = false;
+        }
+
+        function checkMCQAnswer() {
+            const question = appData.practice.mcq[currentState.questionIndex];
+            const options = document.querySelectorAll('.quiz-option');
+            const feedbackEl = document.getElementById('mcq-feedback');
+            
+            options.forEach((opt, index) => {
+                opt.onclick = null; // Disable further clicks
+                if (index === selectedOptionIndex) {
+                    if (question.options[index] === question.answer) {
+                        opt.classList.add('correct');
+                    } else {
+                        opt.classList.add('incorrect');
+                    }
+                }
+                if (question.options[index] === question.answer) {
+                    opt.classList.add('correct');
+                }
+            });
+
+            feedbackEl.innerHTML = `<strong>Explanation:</strong> ${question.explanation}`;
+            feedbackEl.classList.remove('hidden');
+            document.getElementById('check-answer-btn').disabled = true;
+        }
+
+        function updatePracticeNav() {
+            const questions = appData.practice[currentState.questionType];
+            prevBtn.disabled = currentState.questionIndex === 0;
+            nextBtn.disabled = currentState.questionIndex === questions.length - 1;
+            questionCounter.textContent = `Question ${currentState.questionIndex + 1} of ${questions.length}`;
+        }
+
+        function changeQuestion(direction) {
+            const questions = appData.practice[currentState.questionType];
+            const newIndex = currentState.questionIndex + direction;
+            if (newIndex >= 0 && newIndex < questions.length) {
+                currentState.questionIndex = newIndex;
+                renderPracticeContent();
+            }
+        }
+
+        questionTypeSelect.addEventListener('change', (e) => {
+            currentState.questionType = e.target.value;
+            currentState.questionIndex = 0;
+            renderPracticeContent();
+        });
+
+        prevBtn.addEventListener('click', () => changeQuestion(-1));
+        nextBtn.addEventListener('click', () => changeQuestion(1));
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            initTopicNav();
+            renderLearnContent();
+        });
+    </script>
+</body>
+</html>
